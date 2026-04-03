@@ -106,18 +106,8 @@ class BillingPlugin: NSObject, FlutterPlugin {
                                     message: "productId is required", details: nil))
                 return
             }
-            Task {
-                // Query cached details to get the BillingProductDetail
-                let queryResult = await lib.queryProductDetailsAndPurchases(products: [])
-                guard let detail = queryResult.productDetails.first(where: { $0.productId == productId }) else {
-                    result(FlutterError(code: "PRODUCT_NOT_FOUND",
-                                        message: "Product \(productId) not found. Call queryProductDetailsAndPurchases first.",
-                                        details: nil))
-                    return
-                }
-                lib.purchase(product: detail)
-                result(nil)
-            }
+            lib.purchase(productId: productId)
+            result(nil)
 
         case "restorePurchases":
             Task {

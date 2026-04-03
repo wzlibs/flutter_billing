@@ -151,19 +151,8 @@ class BillingPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAw
                     result.error("NO_ACTIVITY", "No activity available", null)
                     return
                 }
-                // Purchase result comes asynchronously via the purchase update listener
-                scope.launch {
-                    // We need to query to get the cached BillingProductDetail
-                    val detail = lib.queryProductDetailsAndPurchases(emptyList())
-                        .productDetails.firstOrNull { it.productId == productId }
-                    if (detail == null) {
-                        result.error("PRODUCT_NOT_FOUND",
-                            "Product $productId not found. Call queryProductDetailsAndPurchases first.", null)
-                        return@launch
-                    }
-                    lib.purchase(currentActivity, detail)
-                    result.success(null)
-                }
+                lib.purchase(currentActivity, productId)
+                result.success(null)
             }
 
             "restorePurchases" -> {
