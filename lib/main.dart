@@ -67,8 +67,9 @@ class _ProductListPageState extends State<ProductListPage> {
         });
         return;
       }
-      final result =
-          await _billing.queryProductDetailsAndPurchases(defaultBillingProducts);
+      final result = await _billing.queryProductDetailsAndPurchases(
+        defaultBillingProducts,
+      );
       setState(() {
         _products = result.productDetails;
         _purchases = result.purchaseRecords;
@@ -86,9 +87,9 @@ class _ProductListPageState extends State<ProductListPage> {
     if (!mounted) return;
     switch (update) {
       case PurchaseSucceeded(:final items):
-        Navigator.of(context).push(MaterialPageRoute(
-          builder: (_) => PurchaseResultPage(items: items),
-        ));
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => PurchaseResultPage(items: items)),
+        );
       case PurchaseAlreadyOwned():
         _showError('You already own this product.');
       case PurchaseUserCanceled():
@@ -103,9 +104,9 @@ class _ProductListPageState extends State<ProductListPage> {
 
   void _showError(String message) {
     if (!mounted) return;
-    Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => ErrorPage(message: message),
-    ));
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => ErrorPage(message: message)));
   }
 
   Future<void> _buySelected() async {
@@ -131,28 +132,30 @@ class _ProductListPageState extends State<ProductListPage> {
     final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Choose a plan'),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text('Choose a plan'), centerTitle: true),
       body: _buildBody(cs),
       bottomNavigationBar: (_products.isNotEmpty && !_loading)
           ? SafeArea(
               child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     FilledButton(
-                      onPressed:
-                          _selectedProductId != null ? _buySelected : null,
+                      onPressed: _selectedProductId != null
+                          ? _buySelected
+                          : null,
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(52),
                       ),
-                      child: Text(_selectedProductId != null
-                          ? 'Subscribe now'
-                          : 'Select a plan'),
+                      child: Text(
+                        _selectedProductId != null
+                            ? 'Subscribe now'
+                            : 'Select a plan',
+                      ),
                     ),
                     const SizedBox(height: 8),
                     OutlinedButton(
@@ -183,13 +186,22 @@ class _ProductListPageState extends State<ProductListPage> {
             children: [
               Icon(Icons.error_outline, size: 48, color: cs.error),
               const SizedBox(height: 12),
-              Text(_error!, textAlign: TextAlign.center,
-                  style: TextStyle(color: cs.error)),
+              Text(
+                _error!,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: cs.error),
+              ),
               const SizedBox(height: 16),
-              FilledButton(onPressed: () {
-                setState(() { _loading = true; _error = null; });
-                _init();
-              }, child: const Text('Retry')),
+              FilledButton(
+                onPressed: () {
+                  setState(() {
+                    _loading = true;
+                    _error = null;
+                  });
+                  _init();
+                },
+                child: const Text('Retry'),
+              ),
             ],
           ),
         ),
@@ -208,16 +220,18 @@ class _ProductListPageState extends State<ProductListPage> {
             color: cs.primaryContainer,
             child: Padding(
               padding: const EdgeInsets.all(12),
-              child: Row(children: [
-                Icon(Icons.verified, color: cs.onPrimaryContainer),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Active: ${_purchases.map((p) => p.productId).join(', ')}',
-                    style: TextStyle(color: cs.onPrimaryContainer),
+              child: Row(
+                children: [
+                  Icon(Icons.verified, color: cs.onPrimaryContainer),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Active: ${_purchases.map((p) => p.productId).join(', ')}',
+                      style: TextStyle(color: cs.onPrimaryContainer),
+                    ),
                   ),
-                ),
-              ]),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -243,7 +257,9 @@ class _ProductListPageState extends State<ProductListPage> {
                       : cs.surface,
                 ),
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 14),
+                  horizontal: 16,
+                  vertical: 14,
+                ),
                 child: Row(
                   children: [
                     Icon(
@@ -259,16 +275,14 @@ class _ProductListPageState extends State<ProductListPage> {
                         children: [
                           Text(
                             p.name.isNotEmpty ? p.name : p.productId,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleSmall
-                                ?.copyWith(
-                                    fontWeight: FontWeight.w600),
+                            style: Theme.of(context).textTheme.titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w600),
                           ),
                           if (p.description.isNotEmpty)
-                            Text(p.description,
-                                style:
-                                    Theme.of(context).textTheme.bodySmall),
+                            Text(
+                              p.description,
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
                         ],
                       ),
                     ),
@@ -277,9 +291,7 @@ class _ProductListPageState extends State<ProductListPage> {
                       children: [
                         Text(
                           p.formattedPrice ?? '—',
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
+                          style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                         Text(
@@ -320,10 +332,9 @@ class PurchaseResultPage extends StatelessWidget {
           Text(
             'Thank you!',
             textAlign: TextAlign.center,
-            style: Theme.of(context)
-                .textTheme
-                .headlineSmall
-                ?.copyWith(fontWeight: FontWeight.bold),
+            style: Theme.of(
+              context,
+            ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           Text(
@@ -335,10 +346,10 @@ class PurchaseResultPage extends StatelessWidget {
           ...items.map((item) => _itemCard(context, item)),
           const SizedBox(height: 24),
           FilledButton(
-            onPressed: () =>
-                Navigator.of(context).popUntil((r) => r.isFirst),
-            style:
-                FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+            ),
             child: const Text('Done'),
           ),
         ],
@@ -356,11 +367,12 @@ class PurchaseResultPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(d?.name ?? r.productId,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w600)),
+            Text(
+              d?.name ?? r.productId,
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+            ),
             const Divider(height: 20),
             _row('Product ID', r.productId),
             _row('Order ID', r.orderId ?? '—'),
@@ -382,9 +394,13 @@ class PurchaseResultPage extends StatelessWidget {
         children: [
           SizedBox(
             width: 120,
-            child: Text(label,
-                style: const TextStyle(
-                    fontWeight: FontWeight.w500, color: Colors.grey)),
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontWeight: FontWeight.w500,
+                color: Colors.grey,
+              ),
+            ),
           ),
           Expanded(child: Text(value)),
         ],
@@ -416,20 +432,22 @@ class ErrorPage extends StatelessWidget {
               const SizedBox(height: 16),
               Text(
                 'Something went wrong',
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.bold),
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 12),
-              Text(message,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyLarge),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: () => Navigator.of(context).pop(),
                 style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(48)),
+                  minimumSize: const Size.fromHeight(48),
+                ),
                 child: const Text('Go back'),
               ),
             ],
