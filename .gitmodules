@@ -1,0 +1,6 @@
+[submodule "android/libs/billing_library"]
+	path = android/libs/billing_library
+	url = https://github.com/wzlibs/billing_library
+[submodule "ios/apple_billing"]
+	path = ios/apple_billing
+	url = https://github.com/wzlibs/apple_billing.git
