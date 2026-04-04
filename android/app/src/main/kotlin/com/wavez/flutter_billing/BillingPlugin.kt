@@ -1,4 +1,4 @@
-package com.example.flutter_billing
+package com.wavez.flutter_billing
 
 import android.app.Activity
 import com.src.billing_library.GooglePlayBillingLibrary
@@ -26,6 +26,19 @@ class BillingPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAw
     private var eventSink: EventChannel.EventSink? = null
     private val scope = MainScope()
 
+    companion object {
+        /**
+         * Set trước khi Flutter engine khởi động (e.g. trong MainActivity.configureFlutterEngine)
+         * để enable Adjust revenue tracking.
+         *
+         * Example:
+         * ```kotlin
+         * BillingPlugin.adjustTracker = AdjustIapTracker(context, "your_event_token")
+         * ```
+         */
+        var adjustTracker: com.src.billing_library.AdjustIapTracker? = null
+    }
+
     // ── FlutterPlugin ──────────────────────────────────────────────────────────
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
@@ -42,7 +55,7 @@ class BillingPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAw
             }
         })
 
-        billingLibrary = GooglePlayBillingLibrary(binding.applicationContext)
+        billingLibrary = GooglePlayBillingLibrary(binding.applicationContext, adjustTracker)
         billingLibrary?.setPurchaseUpdateListener { update ->
             activity?.runOnUiThread { emitUpdate(update) }
         }

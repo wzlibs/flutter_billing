@@ -1,4 +1,4 @@
-package com.example.flutter_billing
+package com.wavez.flutter_billing
 
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine

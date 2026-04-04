@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.flutter_billing"
+    namespace = "com.wavez.flutter_billing"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 

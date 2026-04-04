@@ -8,6 +8,15 @@ class BillingPlugin: NSObject, FlutterPlugin {
     private var billingLibrary: AppStoreBillingLibrary?
     private var eventSink: FlutterEventSink?
 
+    /// Set this before the Flutter engine starts (e.g. in AppDelegate)
+    /// to enable Adjust revenue tracking.
+    ///
+    /// Example:
+    /// ```swift
+    /// BillingPlugin.adjustTracker = AdjustIapTracker(eventToken: "abc123")
+    /// ```
+    nonisolated(unsafe) static var adjustTracker: AdjustIapTracker?
+
     // MARK: - Registration
 
     static func register(with registrar: FlutterPluginRegistrar) {
@@ -25,7 +34,7 @@ class BillingPlugin: NSObject, FlutterPlugin {
         )
         eventChannel.setStreamHandler(instance)
 
-        instance.billingLibrary = AppStoreBillingLibrary()
+        instance.billingLibrary = AppStoreBillingLibrary(adjustTracker: adjustTracker)
         instance.billingLibrary?.setPurchaseUpdateListener { [weak instance] update in
             instance?.emitUpdate(update)
         }
