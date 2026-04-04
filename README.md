@@ -4,6 +4,38 @@ Flutter plugin for in-app purchases — Google Play Billing (Android) and App St
 
 ---
 
+## Installation
+
+### Dùng git submodule (khuyến nghị cho internal projects)
+
+**1. Thêm submodule vào project:**
+```bash
+git submodule add https://github.com/wavez/flutter_billing.git packages/flutter_billing
+```
+
+**2. Khai báo trong `pubspec.yaml` của host app:**
+```yaml
+dependencies:
+  flutter_billing:
+    path: packages/flutter_billing
+```
+
+**3. Khi clone project khác về, init submodule:**
+```bash
+git submodule update --init --recursive
+```
+
+### Dùng git trực tiếp (không cần submodule)
+```yaml
+dependencies:
+  flutter_billing:
+    git:
+      url: https://github.com/wavez/flutter_billing.git
+      ref: main
+```
+
+---
+
 ## Setup
 
 ### Android
