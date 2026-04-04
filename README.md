@@ -36,7 +36,7 @@ dependencies {
 }
 ```
 
-**2. Trong `MainActivity.kt`, init Adjust và inject tracker trước khi Flutter engine đăng ký plugin:**
+**2. Trong `MainActivity.kt`, gọi trước `super.configureFlutterEngine`:**
 
 ```kotlin
 import com.adjust.sdk.Adjust
@@ -46,11 +46,9 @@ import com.wavez.flutter_billing.BillingPlugin
 
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
-        // 1. Init Adjust SDK
         val config = AdjustConfig(this, "YOUR_APP_TOKEN", AdjustConfig.ENVIRONMENT_PRODUCTION)
         Adjust.onCreate(config)
 
-        // 2. Inject tracker — phải trước super.configureFlutterEngine
         BillingPlugin.adjustTracker = AdjustIapTracker(applicationContext, "YOUR_EVENT_TOKEN")
 
         super.configureFlutterEngine(flutterEngine) // plugin đăng ký tại đây

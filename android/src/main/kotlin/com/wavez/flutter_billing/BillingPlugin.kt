@@ -28,13 +28,8 @@ class BillingPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAw
 
     companion object {
         /**
-         * Set trước khi Flutter engine khởi động (e.g. trong MainActivity.configureFlutterEngine)
-         * để enable Adjust revenue tracking.
-         *
-         * Example:
-         * ```kotlin
-         * BillingPlugin.adjustTracker = AdjustIapTracker(context, "your_event_token")
-         * ```
+         * Optional: set before Flutter engine starts to enable Adjust revenue tracking.
+         * Use [FlutterBillingInitializer.initAdjust] for convenience.
          */
         var adjustTracker: com.src.billing_library.AdjustIapTracker? = null
     }
