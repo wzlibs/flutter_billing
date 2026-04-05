@@ -1,6 +1,8 @@
 import Flutter
 import UIKit
+#if SWIFT_PACKAGE
 import AppStoreBillingLibrary
+#endif
 
 @MainActor
 class BillingPlugin: NSObject, FlutterPlugin {
