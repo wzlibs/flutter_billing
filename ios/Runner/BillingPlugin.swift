@@ -5,7 +5,8 @@ import AppStoreBillingLibrary
 #endif
 
 @MainActor
-class BillingPlugin: NSObject, FlutterPlugin {
+@objc(BillingPlugin)
+public class BillingPlugin: NSObject, FlutterPlugin {
 
     private var billingLibrary: AppStoreBillingLibrary?
     private var eventSink: FlutterEventSink?
@@ -17,11 +18,11 @@ class BillingPlugin: NSObject, FlutterPlugin {
     /// ```swift
     /// BillingPlugin.adjustTracker = AdjustIapTracker(eventToken: "abc123")
     /// ```
-    nonisolated(unsafe) static var adjustTracker: AdjustIapTracker?
+    public nonisolated(unsafe) static var adjustTracker: AdjustIapTracker?
 
     // MARK: - Registration
 
-    static func register(with registrar: FlutterPluginRegistrar) {
+    public static func register(with registrar: FlutterPluginRegistrar) {
         let instance = BillingPlugin()
 
         let methodChannel = FlutterMethodChannel(
@@ -44,7 +45,7 @@ class BillingPlugin: NSObject, FlutterPlugin {
 
     // MARK: - MethodCallHandler
 
-    func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         guard let lib = billingLibrary else {
             result(FlutterError(code: "NOT_INITIALIZED",
                                 message: "BillingLibrary not initialized", details: nil))
@@ -188,12 +189,12 @@ class BillingPlugin: NSObject, FlutterPlugin {
 
 // MARK: - FlutterStreamHandler
 extension BillingPlugin: FlutterStreamHandler {
-    func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
+    public func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
         self.eventSink = events
         return nil
     }
 
-    func onCancel(withArguments arguments: Any?) -> FlutterError? {
+    public func onCancel(withArguments arguments: Any?) -> FlutterError? {
         self.eventSink = nil
         return nil
     }

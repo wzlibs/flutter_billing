@@ -18,5 +18,5 @@ Pod::Spec.new do |s|
   s.dependency 'Flutter'
   s.dependency 'Adjust', '~> 5.0'
 
-  s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
+  s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES', 'SWIFT_ACTIVE_COMPILATION_CONDITIONS' => '$(inherited) COCOAPODS' }
 end
