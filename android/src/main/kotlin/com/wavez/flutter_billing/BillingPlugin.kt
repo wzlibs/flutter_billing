@@ -164,8 +164,10 @@ class BillingPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAw
             }
 
             "restorePurchases" -> {
-                // No-op on Android; purchases are restored via queryProductDetailsAndPurchases
-                result.success(null)
+                scope.launch {
+                    val items = lib.restorePurchases()
+                    result.success(items.map { item -> mapPurchasedItem(item) })
+                }
             }
 
             "showManageSubscriptions" -> {
@@ -184,37 +186,40 @@ class BillingPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAw
 
     // ── Helpers ────────────────────────────────────────────────────────────────
 
+    private fun mapPurchasedItem(item: com.src.billing_library.model.purchase.PurchasedItem): Map<String, Any?> {
+        val d = item.productDetail
+        val firstOffer = d?.subscriptionOfferDetails?.firstOrNull()
+        val firstPhase = firstOffer?.pricingPhases?.firstOrNull()
+        return mapOf(
+            "record" to mapOf(
+                "productId" to item.record.productId,
+                "purchaseToken" to item.record.purchaseToken,
+                "purchaseTime" to item.record.purchaseTime,
+                "orderId" to item.record.orderId,
+                "isPurchased" to item.record.isPurchased
+            ),
+            "productDetail" to d?.let {
+                mapOf(
+                    "productId" to it.productId,
+                    "name" to it.name,
+                    "productType" to it.productType,
+                    "description" to it.description,
+                    "formattedPrice" to (firstPhase?.formattedPrice
+                        ?: it.oneTimePurchaseOfferDetails?.formattedPrice),
+                    "priceAmountMicros" to (firstPhase?.priceAmountMicros
+                        ?: it.oneTimePurchaseOfferDetails?.priceAmountMicros),
+                    "priceCurrencyCode" to (firstPhase?.priceCurrencyCode
+                        ?: it.oneTimePurchaseOfferDetails?.priceCurrencyCode)
+                )
+            }
+        )
+    }
+
     private fun emitUpdate(update: PurchaseUpdate) {
         val map: Map<String, Any?> = when (update) {
             is PurchaseUpdate.Succeeded -> mapOf(
                 "type" to "succeeded",
-                "items" to update.purchases.map { item ->
-                    mapOf(
-                        "record" to mapOf(
-                            "productId" to item.record.productId,
-                            "purchaseToken" to item.record.purchaseToken,
-                            "purchaseTime" to item.record.purchaseTime,
-                            "orderId" to item.record.orderId,
-                            "isPurchased" to item.record.isPurchased
-                        ),
-                        "productDetail" to item.productDetail?.let { d ->
-                            val firstOffer = d.subscriptionOfferDetails?.firstOrNull()
-                            val firstPhase = firstOffer?.pricingPhases?.firstOrNull()
-                            mapOf(
-                                "productId" to d.productId,
-                                "name" to d.name,
-                                "productType" to d.productType,
-                                "description" to d.description,
-                                "formattedPrice" to (firstPhase?.formattedPrice
-                                    ?: d.oneTimePurchaseOfferDetails?.formattedPrice),
-                                "priceAmountMicros" to (firstPhase?.priceAmountMicros
-                                    ?: d.oneTimePurchaseOfferDetails?.priceAmountMicros),
-                                "priceCurrencyCode" to (firstPhase?.priceCurrencyCode
-                                    ?: d.oneTimePurchaseOfferDetails?.priceCurrencyCode)
-                            )
-                        }
-                    )
-                }
+                "items" to update.purchases.map { mapPurchasedItem(it) }
             )
             is PurchaseUpdate.AlreadyOwned -> mapOf("type" to "alreadyOwned")
             is PurchaseUpdate.UserCanceled -> mapOf("type" to "userCanceled")

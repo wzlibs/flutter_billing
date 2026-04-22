@@ -120,8 +120,8 @@ class BillingPlugin: NSObject, FlutterPlugin {
 
         case "restorePurchases":
             Task {
-                await lib.restorePurchases()
-                result(nil)
+                let items = await lib.restorePurchases()
+                result(items.map { mapPurchasedItem($0) })
             }
 
         case "showManageSubscriptions":
@@ -141,35 +141,37 @@ class BillingPlugin: NSObject, FlutterPlugin {
 
     // MARK: - Helpers
 
+    private func mapPurchasedItem(_ item: PurchasedItem) -> [String: Any?] {
+        return [
+            "record": [
+                "productId": item.record.productId,
+                "purchaseToken": item.record.purchaseToken,
+                "purchaseTime": item.record.purchaseTime,
+                "orderId": item.record.orderId,
+                "isPurchased": item.record.isPurchased,
+                "expirationTime": item.record.expirationTime
+            ] as [String: Any?],
+            "productDetail": item.productDetail.map { d -> [String: Any?] in
+                return [
+                    "productId": d.productId,
+                    "name": d.name,
+                    "productType": d.productType,
+                    "description": d.description,
+                    "formattedPrice": d.getFormattedPrice(),
+                    "priceAmountMicros": d.getRecurringPriceAmountMicros(),
+                    "priceCurrencyCode": d.getRecurringPriceCurrencyCode()
+                ]
+            }
+        ]
+    }
+
     private func emitUpdate(_ update: PurchaseUpdate) {
         let map: [String: Any?]
         switch update {
         case .succeeded(let items):
             map = [
                 "type": "succeeded",
-                "items": items.map { item -> [String: Any?] in
-                    return [
-                        "record": [
-                            "productId": item.record.productId,
-                            "purchaseToken": item.record.purchaseToken,
-                            "purchaseTime": item.record.purchaseTime,
-                            "orderId": item.record.orderId,
-                            "isPurchased": item.record.isPurchased,
-                            "expirationTime": item.record.expirationTime
-                        ] as [String: Any?],
-                        "productDetail": item.productDetail.map { d -> [String: Any?] in
-                            return [
-                                "productId": d.productId,
-                                "name": d.name,
-                                "productType": d.productType,
-                                "description": d.description,
-                                "formattedPrice": d.getFormattedPrice(),
-                                "priceAmountMicros": d.getRecurringPriceAmountMicros(),
-                                "priceCurrencyCode": d.getRecurringPriceCurrencyCode()
-                            ]
-                        }
-                    ]
-                }
+                "items": items.map { mapPurchasedItem($0) }
             ]
         case .alreadyOwned:
             map = ["type": "alreadyOwned"]

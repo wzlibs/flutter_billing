@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'billing_products.dart';
 import 'models/billing_query_result.dart';
 import 'models/purchase_update.dart';
+import 'models/purchased_item.dart';
 
 export 'billing_products.dart';
 export 'models/billing_product_detail.dart';
@@ -63,9 +64,13 @@ class FlutterBilling {
     });
   }
 
-  /// Restores previous purchases (iOS only; no-op on Android).
-  Future<void> restorePurchases() async {
-    await _methodChannel.invokeMethod<void>('restorePurchases');
+  /// Restores previous purchases and returns the list of active purchased items.
+  Future<List<PurchasedItem>> restorePurchases() async {
+    final raw = await _methodChannel.invokeMethod<List<Object?>>('restorePurchases');
+    return (raw ?? [])
+        .whereType<Map<Object?, Object?>>()
+        .map(PurchasedItem.fromMap)
+        .toList();
   }
 
   /// Opens the subscription management page (iOS only; no-op on Android).
